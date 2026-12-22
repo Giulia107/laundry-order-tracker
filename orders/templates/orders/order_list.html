@@ -1,0 +1,29 @@
+{% extends "orders/base.html" %}
+{% block title %}Active orders{% endblock %}
+{% block content %}
+<h1>Active orders</h1>
+<p class="muted">Sorted by delivery date, slot and time. Press <b>Next step</b> when an order moves on.</p>
+<p><a class="btn" href="{% url 'order_new' %}">+ New order</a> <a class="btn secondary" href="{% url 'export_pdf' %}">Export PDF</a></p>
+<table>
+  <tr><th>#</th><th>Client</th><th class="num">Carts</th><th>Received</th><th>Delivery</th><th>Stage</th><th></th></tr>
+  {% for o in orders %}
+  <tr>
+    <td class="muted">{{ o.pk }}</td>
+    <td>{{ o.client.name }}<br><span class="muted">{{ o.client.city }}</span></td>
+    <td class="num" style="white-space:nowrap">
+      <form class="inline" method="post" action="{% url 'change_carts' o.pk 'remove' %}">{% csrf_token %}<button class="btn small secondary" title="Remove a cart">−</button></form>
+      <b>{{ o.carts }}</b>
+      <form class="inline" method="post" action="{% url 'change_carts' o.pk 'add' %}">{% csrf_token %}<button class="btn small secondary" title="Add a cart">+</button></form>
+    </td>
+    <td>{{ o.received_on|date:"D j M" }}<br><span class="muted">{{ o.get_pickup_slot_display }}</span></td>
+    <td>{{ o.due_date|date:"D j M" }}{% if o.is_overdue %} <span class="tag bad">late</span>{% endif %}<br>
+        <span class="muted">{{ o.get_due_slot_display }}{% if o.due_time %} · {{ o.due_time|time:"H:i" }}{% endif %}</span></td>
+    <td><span class="tag">{{ o.get_status_display }}</span>
+        <div class="steps">{% for i in "1234567" %}<span class="{% if forloop.counter <= o.step_number %}on{% endif %}"></span>{% endfor %}</div></td>
+    <td><form method="post" action="{% url 'advance' o.pk %}">{% csrf_token %}<button class="btn small">Next step → {{ o.next_status.label }}</button></form></td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="7" class="muted">No active orders.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

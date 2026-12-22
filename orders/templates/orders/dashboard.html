@@ -1,0 +1,61 @@
+{% extends "orders/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="muted">Today is {{ today|date:"l j F Y" }}. Delivery figures cover the last {{ window_days }} days.</p>
+<div class="cards">
+  <div class="card"><b>{{ active_count }}</b>active orders · {{ active_carts }} carts</div>
+  <div class="card"><b>{{ overdue|length }}</b>overdue</div>
+  <div class="card"><b>{{ delivered_count }}</b>delivered</div>
+  <div class="card"><b>{% if on_time_rate is not None %}{{ on_time_rate|floatformat:0 }}%{% else %}–{% endif %}</b>delivered on time</div>
+  <div class="card"><b>{% if avg_turnaround_days is not None %}{{ avg_turnaround_days|floatformat:1 }} days{% else %}–{% endif %}</b>average turnaround</div>
+</div>
+
+<div class="grid2">
+<div>
+<h2>Where the time goes</h2>
+<p class="muted">Average hours spent in each stage by delivered orders. The longest stage is the bottleneck.</p>
+<table>
+  <tr><th>Stage</th><th class="num">Avg hours</th><th></th></tr>
+  {% for s in stages %}
+  <tr><td>{{ s.status }}{% if s.bottleneck %} <span class="tag warn">bottleneck</span>{% endif %}</td>
+      <td class="num">{{ s.hours|floatformat:1 }}</td>
+      <td><div class="bar"><i class="{% if s.bottleneck %}hot{% endif %}" style="width:{{ s.share|floatformat:0 }}%"></i></div></td></tr>
+  {% empty %}<tr><td colspan="3" class="muted">No delivered orders yet.</td></tr>{% endfor %}
+</table>
+</div>
+<div>
+<h2>Workload: carts due in the next 7 days</h2>
+<p class="muted">Active orders only, by delivery date.</p>
+<table>
+  <tr><th>Day</th><th class="num">Carts</th><th></th></tr>
+  {% for d in load %}
+  <tr><td>{{ d.date|date:"D j M" }}</td><td class="num">{{ d.carts }}</td>
+      <td><div class="bar"><i style="width:{{ d.share|floatformat:0 }}%"></i></div></td></tr>
+  {% endfor %}
+</table>
+</div>
+<div>
+<h2>Overdue orders</h2>
+<table>
+  <tr><th>#</th><th>Client</th><th>Was due</th><th>Stage</th></tr>
+  {% for o in overdue %}
+  <tr><td class="muted">{{ o.pk }}</td><td>{{ o.client.name }}</td><td><span class="tag bad">{{ o.due_date|date:"D j M" }}</span></td><td>{{ o.get_status_display }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">Nothing overdue. 🎉</td></tr>{% endfor %}
+</table>
+<h2>Active orders by stage</h2>
+<table>
+  {% for s in by_status %}<tr><td>{{ s.status }}</td><td class="num">{{ s.count }}</td></tr>{% endfor %}
+</table>
+</div>
+<div>
+<h2>Biggest clients</h2>
+<p class="muted">Carts received in the last {{ window_days }} days.</p>
+<table>
+  <tr><th>Client</th><th class="num">Carts</th></tr>
+  {% for c in top_clients %}<tr><td>{{ c.client__name }}</td><td class="num">{{ c.carts }}</td></tr>
+  {% empty %}<tr><td colspan="2" class="muted">No orders yet.</td></tr>{% endfor %}
+</table>
+</div>
+</div>
+{% endblock %}

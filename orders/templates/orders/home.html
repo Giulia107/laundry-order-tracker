@@ -1,0 +1,13 @@
+{% extends "orders/base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1>Laundry Order Tracker</h1>
+<p class="muted">Track commercial laundry orders from pickup to delivery, see where time is lost, and print the day's delivery sheet.</p>
+<div class="cards">
+  <a class="card" href="{% url 'order_list' %}"><b>{{ active_count }}</b>active orders</a>
+  <a class="card" href="{% url 'dashboard' %}"><b>{{ overdue_count }}</b>overdue</a>
+  <a class="card" href="{% url 'delivered_list' %}"><b>{{ delivered_count }}</b>delivered</a>
+  <a class="card" href="{% url 'admin:orders_client_changelist' %}"><b>{{ client_count }}</b>clients</a>
+</div>
+<p><a class="btn" href="{% url 'order_new' %}">+ New order</a> <a class="btn secondary" href="{% url 'export_pdf' %}">Print delivery sheet (PDF)</a></p>
+{% endblock %}

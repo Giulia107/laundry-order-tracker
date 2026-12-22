@@ -1,0 +1,17 @@
+{% extends "orders/base.html" %}
+{% block title %}Delivered{% endblock %}
+{% block content %}
+<h1>Delivered orders</h1>
+<p class="muted">Most recent first (last 100).</p>
+<table>
+  <tr><th>#</th><th>Client</th><th class="num">Carts</th><th>Received</th><th>Due</th><th>Delivered</th><th></th></tr>
+  {% for o in orders %}
+  <tr>
+    <td class="muted">{{ o.pk }}</td><td>{{ o.client.name }} <span class="muted">· {{ o.client.city }}</span></td>
+    <td class="num">{{ o.carts }}</td><td>{{ o.received_on|date:"j M" }}</td><td>{{ o.due_date|date:"j M" }}</td>
+    <td>{{ o.delivered_at|date:"D j M, H:i" }}</td>
+    <td>{% if o.delivered_at|date:"Y-m-d" > o.due_date|date:"Y-m-d" %}<span class="tag bad">late</span>{% else %}<span class="tag">on time</span>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="7" class="muted">Nothing delivered yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

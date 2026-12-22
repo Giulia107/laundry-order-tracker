@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Laundry Order Tracker{% endblock %} · Laundry Order Tracker</title>
+  <style>
+    :root { --ink:#1f2933; --muted:#6b7280; --line:#e5e7eb; --bg:#f7f7f5; --accent:#1f4e79; --warn:#b45309; --bad:#b91c1c; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); font-size:15px; }
+    header { background:#fff; border-bottom:1px solid var(--line); }
+    nav { max-width:1000px; margin:0 auto; padding:14px 20px; display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+    nav .brand { font-weight:700; margin-right:auto; color:var(--accent); text-decoration:none; }
+    nav a { color:var(--ink); text-decoration:none; }
+    nav a:hover { color:var(--accent); }
+    main { max-width:1000px; margin:0 auto; padding:24px 20px 60px; }
+    h1 { font-size:24px; margin:0 0 6px; }
+    h2 { font-size:18px; margin:28px 0 10px; }
+    .muted { color:var(--muted); }
+    table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+    th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); }
+    th { background:#fafafa; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+    td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; background:#e8eef6; color:var(--accent); }
+    .tag.warn { background:#fef3c7; color:var(--warn); }
+    .tag.bad { background:#fee2e2; color:var(--bad); }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:18px 0; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 16px; text-decoration:none; color:var(--ink); }
+    .card b { display:block; font-size:24px; }
+    .btn, button { display:inline-block; padding:7px 14px; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; text-decoration:none; font-size:14px; cursor:pointer; }
+    .btn.secondary { background:#fff; color:var(--accent); }
+    .btn.small { padding:3px 9px; font-size:13px; }
+    form p { margin:10px 0; }
+    input { padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:14px; }
+    .errorlist { color:var(--bad); margin:4px 0; padding-left:18px; }
+    .messages { list-style:none; padding:0; }
+    .messages li { background:#ecfdf5; border:1px solid #a7f3d0; padding:9px 12px; border-radius:6px; }
+    .messages li.error { background:#fee2e2; border-color:#fecaca; }
+    .inline { display:inline; }
+    .steps { display:flex; gap:3px; margin-top:4px; }
+    .steps span { width:14px; height:5px; border-radius:3px; background:var(--line); }
+    .steps span.on { background:var(--accent); }
+    .bar { background:#e8eef6; border-radius:4px; height:10px; min-width:120px; }
+    .bar i { display:block; height:10px; border-radius:4px; background:var(--accent); }
+    .bar i.hot { background:var(--warn); }
+    .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:0 24px; }
+    select { padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:14px; background:#fff; }
+    label { display:inline-block; min-width:130px; color:var(--muted); }
+  </style>
+</head>
+<body>
+<header>
+  <nav>
+    <a class="brand" href="{% url 'home' %}">Laundry Order Tracker</a>
+    <a href="{% url 'dashboard' %}">Dashboard</a>
+    <a href="{% url 'order_list' %}">Active orders</a>
+    <a href="{% url 'order_new' %}">New order</a>
+    <a href="{% url 'delivered_list' %}">Delivered</a>
+    <a href="{% url 'export_pdf' %}">PDF</a>
+    <a href="{% url 'admin:index' %}">Admin</a>
+  </nav>
+</header>
+<main>
+  {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
